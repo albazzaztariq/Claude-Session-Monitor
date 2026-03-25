@@ -740,15 +740,16 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
         AppendMenuW(menu, MF_STRING, IDM_GITHUB, L"App/Author GitHub");
         AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
         AppendMenuW(menu, MF_STRING, IDM_EXIT, L"Exit");
-        /* Drop from topmost so menu can render on top */
+        /* Hide overlay so menu is fully visible */
         g_menuOpen = 1;
-        SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        ShowWindow(hwnd, SW_HIDE);
         SetForegroundWindow(hwnd);
         TrackPopupMenu(menu, TPM_RIGHTBUTTON, pt.x, pt.y, 0, hwnd, NULL);
         DestroyMenu(menu);
         PostMessageW(hwnd, WM_NULL, 0, 0);
-        /* Restore topmost */
+        /* Restore overlay */
         g_menuOpen = 0;
+        ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         return 0;
     }
@@ -760,8 +761,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPar
             MessageBoxW(hwnd, L"Settings coming soon.", L"Claude Monitor", MB_OK | MB_ICONINFORMATION);
             break;
         case IDM_GITHUB:
-            /* TODO: update URL once repo is created */
-            MessageBoxW(hwnd, L"Repo not yet created.\nWill open github.com/albazzaztariq once published.", L"Claude Monitor", MB_OK | MB_ICONINFORMATION);
+            ShellExecuteW(NULL, L"open", L"https://github.com/albazzaztariq/Claude-Session-Monitor", NULL, NULL, SW_SHOWNORMAL);
             break;
         case IDM_EXIT:
             PostQuitMessage(0);
