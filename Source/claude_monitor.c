@@ -40,6 +40,7 @@
 #define MENU_WIDTH 185
 
 static HWND g_hMenuWnd = NULL;
+static void DismissMenu(void);
 
 typedef struct { UINT id; WCHAR text[64]; int separator; } CustomMenuItem;
 static CustomMenuItem g_menuItems[] = {
@@ -704,6 +705,22 @@ static LRESULT CALLBACK MenuWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         }
         return 0;
 
+    case WM_TIMER:
+        if (wp == 99 && g_menuOpen) {
+            /* Poll: if left or right mouse button is pressed outside menu, dismiss */
+            if ((GetAsyncKeyState(VK_LBUTTON) & 0x8000) || (GetAsyncKeyState(VK_RBUTTON) & 0x8000)) {
+                POINT cpt;
+                GetCursorPos(&cpt);
+                RECT mr;
+                GetWindowRect(hwnd, &mr);
+                if (!PtInRect(&mr, cpt)) {
+                    DismissMenu();
+                    KillTimer(hwnd, 99);
+                }
+            }
+        }
+        return 0;
+
     case WM_KEYDOWN:
         if (wp == VK_ESCAPE) {
             ShowWindow(hwnd, SW_HIDE);
@@ -718,6 +735,7 @@ static LRESULT CALLBACK MenuWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 static void DismissMenu(void) {
     if (g_menuOpen) {
+        KillTimer(g_hMenuWnd, 99);
         ShowWindow(g_hMenuWnd, SW_HIDE);
         g_menuOpen = 0;
         g_menuHover = -1;
@@ -747,6 +765,7 @@ static void ShowCustomMenu(int screenX, int screenY) {
 
     InvalidateRect(g_hMenuWnd, NULL, TRUE);
     SetCapture(g_hMenuWnd);
+    SetTimer(g_hMenuWnd, 99, 50, NULL);
 }
 
 static void position_appbar(void) {

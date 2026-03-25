@@ -59,8 +59,9 @@ This is the trickiest part. Each Claude Code session writes to a JSONL file name
 ### Custom Context Menu
 - Custom `WS_POPUP | WS_EX_TOPMOST` window owned by the overlay (not `TrackPopupMenu` — system menus can't render above topmost windows)
 - Items: Settings (placeholder), Report an Issue (→ GitHub issues/new), App/Author GitHub (→ repo), Exit
-- Uses `SetCapture` to dismiss on click-outside
+- Uses `SetCapture` + a 50ms timer polling `GetAsyncKeyState` to dismiss on any click outside the menu (anywhere on screen)
 - Hover highlighting, keyboard support (Escape to close)
+- Settings dialog suspends overlay topmost enforcement (`g_menuOpen` flag) so the dialog renders in front
 
 ### Colors
 - Background: RGB(13, 17, 23) — dark
